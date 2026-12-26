@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Delete Booking — Suds &amp; Shine{% endblock %}
+{% block page_title %}Delete Booking{% endblock %}
+{% block page_subtitle %}Confirm deletion{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center mb-3">
+      <div class="stat-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-exclamation-triangle"></i></div>
+      <h4 class="ms-3 mb-0 fw-bold">Delete booking?</h4>
+    </div>
+    <p class="mb-3">
+      Are you sure you want to delete booking <strong>#{{ booking.pk }}</strong>
+      for <strong>{{ booking.customer.full_name }}</strong> ({{ booking.vehicle.plate_number }})?
+      This action cannot be undone.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Yes, Delete</button>
+      <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
