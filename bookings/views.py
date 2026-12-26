@@ -18,7 +18,8 @@ def booking_list(request):
             | Q(service__name__icontains=query)
             | Q(status__icontains=query)
         )
-    if status in ('Pending', 'Completed', 'Cancelled'):
+    valid_statuses = [choice[0] for choice in Booking.STATUS_CHOICES]
+    if status in valid_statuses:
         bookings = bookings.filter(status=status)
     return render(request, 'bookings/booking_list.html', {
         'bookings': bookings,
@@ -58,7 +59,8 @@ def booking_status_update(request, pk):
     if request.method == 'POST':
         booking = get_object_or_404(Booking, pk=pk)
         new_status = request.POST.get('status')
-        if new_status in ('Pending', 'Completed', 'Cancelled'):
+        valid_statuses = [choice[0] for choice in Booking.STATUS_CHOICES]
+        if new_status in valid_statuses:
             booking.status = new_status
             booking.save()
             messages.success(request, f'Booking #{booking.pk} marked {new_status}.')

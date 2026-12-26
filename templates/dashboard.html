@@ -53,8 +53,55 @@
   </div>
 </div>
 
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'bookings:list' %}?status=Pending" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value">{{ pending_bookings }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'bookings:list' %}?status=Completed" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value">{{ completed_bookings }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'bookings:list' %}?status=Cancelled" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+        <div>
+          <div class="stat-label">Cancelled</div>
+          <div class="stat-value">{{ cancelled_bookings }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'bookings:list' %}" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-calendar-day"></i></div>
+        <div>
+          <div class="stat-label">Today's Bookings</div>
+          <div class="stat-value">{{ today_bookings }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div>
       <h2 class="card-title">Recent Bookings</h2>
       <p class="card-subtitle">Latest appointments in the system</p>
@@ -73,6 +120,7 @@
             <th>Date &amp; Time</th>
             <th>Total Price</th>
             <th>Status</th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -87,6 +135,11 @@
               <td>
                 <span class="badge-status badge-{{ booking.status|lower }}">{{ booking.status }}</span>
               </td>
+              <td class="text-end">
+                <a href="{% url 'bookings:update' booking.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil me-1"></i> Edit
+                </a>
+              </td>
             </tr>
           {% endfor %}
         </tbody>
@@ -100,30 +153,5 @@
       <a href="{% url 'bookings:create' %}" class="btn btn-primary btn-sm">Create Booking</a>
     </div>
   {% endif %}
-</div>
-
-<div class="row g-3 mt-1">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-body d-flex justify-content-between align-items-center">
-        <div>
-          <h6 class="fw-bold mb-1">Pending Bookings</h6>
-          <span class="text-muted small">{{ pending_bookings }} waiting to be completed</span>
-        </div>
-        <a href="{% url 'bookings:list' %}?status=Pending" class="btn btn-outline-primary btn-sm">View Pending</a>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-body d-flex justify-content-between align-items-center">
-        <div>
-          <h6 class="fw-bold mb-1">Manage Services</h6>
-          <span class="text-muted small">Add or update wash packages and prices</span>
-        </div>
-        <a href="{% url 'services:list' %}" class="btn btn-outline-primary btn-sm">Services</a>
-      </div>
-    </div>
-  </div>
 </div>
 {% endblock %}

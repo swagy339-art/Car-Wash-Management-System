@@ -87,6 +87,7 @@ Open **http://127.0.0.1:8000/** in your browser for the dashboard, and **http://
 | Command | Purpose |
 | --- | --- |
 | `python manage.py check` | Check for configuration errors |
+| `python manage.py test` | Run all model, form, and CRUD tests |
 | `python manage.py makemigrations` | Create migrations after changing models |
 | `python manage.py migrate` | Apply migrations to SQLite |
 | `python manage.py createsuperuser` | Create an admin user |

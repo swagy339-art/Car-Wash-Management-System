@@ -18,7 +18,10 @@
               data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Open menu">
         <i class="bi bi-list"></i>
       </button>
-      <span class="navbar-brand mb-0 ms-2">Suds &amp; Shine</span>
+      <span class="navbar-brand mb-0 ms-2 d-flex align-items-center gap-2">
+        <img src="{% static 'images/logo.svg' %}" alt="" width="26" height="26">
+        Suds &amp; Shine
+      </span>
     </div>
   </nav>
 
@@ -32,32 +35,37 @@
     </div>
     <div class="offcanvas-body d-flex flex-column p-0">
       <div class="brand d-none d-lg-flex align-items-center gap-3">
-        <div class="brand-icon"><i class="bi bi-droplet-half"></i></div>
+        <img class="brand-logo" src="{% static 'images/logo.svg' %}" alt="Suds & Shine logo">
         <div>
           <strong>Suds &amp; Shine</strong>
           <small>Car Wash Management</small>
         </div>
       </div>
 
-      <nav class="nav flex-column px-3 flex-grow-1">
+      <nav class="nav flex-column px-3 flex-grow-1" aria-label="Main navigation">
         <span class="nav-section">Main Menu</span>
         <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
            href="{% url 'dashboard' %}">
           <i class="bi bi-speedometer2 me-2"></i> Dashboard
         </a>
         <a class="nav-link {% if request.resolver_match.namespace == 'customers' %}active{% endif %}"
+           {% if request.resolver_match.namespace == 'customers' %}aria-current="page"{% endif %}
            href="{% url 'customers:list' %}">
           <i class="bi bi-people me-2"></i> Customers
         </a>
         <a class="nav-link {% if request.resolver_match.namespace == 'vehicles' %}active{% endif %}"
+           {% if request.resolver_match.namespace == 'vehicles' %}aria-current="page"{% endif %}
            href="{% url 'vehicles:list' %}">
           <i class="bi bi-car-front me-2"></i> Vehicles
         </a>
         <a class="nav-link {% if request.resolver_match.namespace == 'services' %}active{% endif %}"
+           {% if request.resolver_match.namespace == 'services' %}aria-current="page"{% endif %}
            href="{% url 'services:list' %}">
           <i class="bi bi-stars me-2"></i> Services
         </a>
         <a class="nav-link {% if request.resolver_match.namespace == 'bookings' %}active{% endif %}"
+           {% if request.resolver_match.namespace == 'bookings' %}aria-current="page"{% endif %}
            href="{% url 'bookings:list' %}">
           <i class="bi bi-calendar-check me-2"></i> Bookings
         </a>

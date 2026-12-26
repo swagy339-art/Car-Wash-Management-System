@@ -41,8 +41,17 @@ class Booking(models.Model):
         ordering = ['-booking_date', '-booking_time', '-id']
 
     def save(self, *args, **kwargs):
-        # Keep the booking total in sync with the selected service price.
-        self.total_price = self.service.price
+        # Set the price when a booking is created or its service changes.
+        # Status changes and later price edits must not rewrite past totals.
+        if self.pk:
+            old_service_id = (
+                type(self).objects.filter(pk=self.pk)
+                .values_list('service_id', flat=True).first()
+            )
+            if old_service_id is None or old_service_id != self.service_id:
+                self.total_price = self.service.price
+        else:
+            self.total_price = self.service.price
         super().save(*args, **kwargs)
 
     def __str__(self):
