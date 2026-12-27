@@ -111,8 +111,42 @@ This is a Django project (server-rendered). Netlify cannot run a standard Django
 - **Django hosts:** all real CRUD pages, admin, database, and validation (`python manage.py runserver`).
 
 ### Deploy
-1. Connect this GitHub repo in Netlify.
-2. Build settings are in `netlify.toml` (`base=carwash_project`, `publish=netlify_frontend`, `command=python netlify_frontend/build.py`).
-3. To connect the live Django backend, deploy Django to a Python host (Render/Railway/PythonAnywhere/Fly.io) and set Netlify env var `DJANGO_BACKEND_URL` (e.g. `https://your-app.onrender.com`), then redeploy. The build writes the backend URL into the frontend and proxy redirect rules.
+1. Connect this GitHub repo in Netlify (Git repo root is `carwash_project/`, so Netlify detects `netlify.toml` at the root of the repo).
+2. Build settings are in `netlify.toml` (`publish = "netlify_frontend"`, `command = "python netlify_frontend/build.py"`, `PYTHON_VERSION = "3.13"`).
+3. To connect the live Django backend, deploy Django to a Python host (see PythonAnywhere below) and set the Netlify environment variable `DJANGO_BACKEND_URL` (e.g. `https://yourname.pythonanywhere.com`), then trigger a redeploy. The build writes the backend URL into `config.js` and generates `_redirects` proxy rules for `/admin/*`, `/customers/*`, `/vehicles/*`, `/services/*`, and `/bookings/*`.
 
-Without `DJANGO_BACKEND_URL`, Netlify serves the frontend UI and management links explain how to connect the Django backend.
+Without `DJANGO_BACKEND_URL`, Netlify serves the frontend UI and the management links explain how to connect the Django backend.
+
+## PythonAnywhere (Django Backend)
+
+1. Create a free **Beginner** account at https://www.pythonanywhere.com/ and open a **Bash console**.
+2. Clone the repo and install dependencies (use Python 3.12 or 3.13 for Django 6.1):
+   ```bash
+   git clone https://github.com/swagy339-art/Car-Wash-Management-System.git
+   cd Car-Wash-Management-System
+   python3.12 -m pip install --user -r requirements.txt
+   ```
+3. Apply migrations (creates `db.sqlite3` with the sample data) and collect static files:
+   ```bash
+   python3.12 manage.py migrate
+   python3.12 manage.py collectstatic --noinput
+   python3.12 manage.py createsuperuser
+   ```
+4. In the **Web** tab, add a new **WSGI** app:
+   - **Source code:** `/home/<your-username>/Car-Wash-Management-System`
+   - **WSGI configuration file:** edit it to point to `carwash_project.wsgi.application` and add the project root to `sys.path`.
+   - **Virtualenv:** leave as the system Python 3.12 (packages installed with `--user` are used).
+   - **Static files:** URL `/static/` → `/home/<your-username>/Car-Wash-Management-System/staticfiles`
+   - Reload the web app.
+5. Set environment variables in the WSGI file **before** importing Django:
+   ```python
+   os.environ["DJANGO_DEBUG"] = "False"
+   os.environ["DJANGO_SECRET_KEY"] = "<generate a long random secret>"
+   os.environ["DJANGO_ALLOWED_HOSTS"] = "<your-username>.pythonanywhere.com,suds-and-shine-carwash.netlify.app"
+   os.environ["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://suds-and-shine-carwash.netlify.app,https://<your-username>.pythonanywhere.com"
+   ```
+   Never commit your secret key or upload `.env` files.
+6. Verify `https://<your-username>.pythonanywhere.com/admin/` and the dashboard load.
+7. In Netlify → **Site configuration → Environment variables**, set `DJANGO_BACKEND_URL = https://<your-username>.pythonanywhere.com` and redeploy the site (or push to `main` with CI connected).
+
+The built `_redirects` file then proxies Netlify requests such as `https://suds-and-shine-carwash.netlify.app/bookings/` to the Django backend while serving the dashboard UI from Netlify.
