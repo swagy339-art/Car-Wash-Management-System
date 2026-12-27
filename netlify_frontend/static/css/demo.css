@@ -1,0 +1,39 @@
+/* Extra styling for the static Netlify demo (localStorage CRUD). */
+
+.nav-storage-note {
+  color: #94a3b8;
+  line-height: 1.7;
+  font-size: 12px;
+}
+
+.nav-storage-note i {
+  font-size: 14px;
+}
+
+#demoNotice {
+  background: #fff7e6;
+  color: #7c4a03;
+  border-bottom: 1px solid #f7dfb3 !important;
+}
+
+#demoNotice code {
+  color: #7c4a03;
+  background: rgba(255, 255, 255, .7);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.card .empty-state {
+  padding: 36px 16px;
+}
+
+.price-preview {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* Keep long descriptions readable in table cells. */
+.table td.description-cell {
+  max-width: 360px;
+  color: var(--muted);
+}

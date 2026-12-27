@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block title %}Services — Suds &amp; Shine{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block page_subtitle %}Car wash packages and prices (browser demo data){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="card-title">Available Services</h2>
+      <p class="card-subtitle" id="serviceCount">0 services</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="addServiceBtn">
+      <i class="bi bi-plus-lg me-1"></i> Add Service
+    </button>
+  </div>
+  <div class="card-body border-bottom">
+    <div class="search-bar">
+      <input type="search" class="form-control" id="serviceSearch" placeholder="Search service name or description..." aria-label="Search services" style="min-width: 280px;">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="clearServiceSearch">Clear</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="serviceRows"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'layout.html' %}
+{% block title %}Dashboard — Suds &amp; Shine{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your car wash business{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h5 class="mb-1 fw-bold">Welcome back!</h5>
+    <span class="text-muted small">Here is what is happening at your car wash today (browser demo data).</span>
+  </div>
+  <a href="/bookings/?new=1" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i> New Booking
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value" id="statCustomers">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="bi bi-car-front"></i></div>
+      <div>
+        <div class="stat-label">Registered Cars</div>
+        <div class="stat-value" id="statVehicles">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="bi bi-stars"></i></div>
+      <div>
+        <div class="stat-label">Available Services</div>
+        <div class="stat-value" id="statServices">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-calendar-check"></i></div>
+      <div>
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-value" id="statBookings">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a href="/bookings/?status=Pending" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="statPending">0</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="/bookings/?status=Completed" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="statCompleted">0</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="/bookings/?status=Cancelled" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+        <div>
+          <div class="stat-label">Cancelled</div>
+          <div class="stat-value" id="statCancelled">0</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="/bookings/" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-calendar-day"></i></div>
+        <div>
+          <div class="stat-label">Today's Bookings</div>
+          <div class="stat-value" id="statToday">0</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="card-title">Recent Bookings</h2>
+      <p class="card-subtitle">Latest appointments in the demo data</p>
+    </div>
+    <a href="/bookings/" class="btn btn-sm btn-outline-primary">View All <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Booking #</th>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Service</th>
+          <th>Date &amp; Time</th>
+          <th>Total Price</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="recentBookings"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-body small text-muted">
+    <i class="bi bi-info-circle me-1 text-primary"></i>
+    This static site is generated from Django templates by <code>netlify_frontend/build.py</code> and hosted on Netlify.
+    Its records live only in your browser's <code>localStorage</code>. The real Django application with SQLite is still in this project —
+    run <code>python manage.py runserver</code> locally to use it.
+  </div>
+</div>
+{% endblock %}

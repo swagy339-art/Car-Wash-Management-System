@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block title %}Bookings — Suds &amp; Shine{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block page_subtitle %}Appointments, pricing and status updates (browser demo data){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="card-title">All Bookings</h2>
+      <p class="card-subtitle" id="bookingCount">0 bookings</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="addBookingBtn">
+      <i class="bi bi-plus-lg me-1"></i> New Booking
+    </button>
+  </div>
+  <div class="card-body border-bottom">
+    <div class="search-bar">
+      <input type="search" class="form-control" id="bookingSearch" placeholder="Search customer, vehicle, service or #id..." aria-label="Search bookings" style="min-width: 260px;">
+      <select class="form-select" id="statusFilter" aria-label="Filter by status" style="max-width: 180px;">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="clearBookingFilters">Clear</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Booking #</th>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Service</th>
+          <th>Date &amp; Time</th>
+          <th>Total Price</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookingRows"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

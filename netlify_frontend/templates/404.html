@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+{% block title %}Page Not Found — Suds &amp; Shine{% endblock %}
+{% block page_title %}Page Not Found{% endblock %}
+{% block page_subtitle %}The page you requested does not exist{% endblock %}
+
+{% block content %}
+<div class="empty-state card">
+  <div class="card-body">
+    <i class="bi bi-signpost-split"></i>
+    <h5 class="mb-1">We couldn't find that page</h5>
+    <p class="small mb-3">Return to the dashboard to keep managing your car wash demo data.</p>
+    <a href="/" class="btn btn-primary btn-sm"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+  </div>
+</div>
+{% endblock %}

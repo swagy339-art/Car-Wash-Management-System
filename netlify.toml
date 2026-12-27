@@ -1,13 +1,13 @@
 ﻿[build]
-  publish = "netlify_frontend"
+  publish = "netlify_frontend/dist"
   command = "python netlify_frontend/build.py"
 
 [build.environment]
   PYTHON_VERSION = "3.13"
 
-# When DJANGO_BACKEND_URL is set, netlify_frontend/build.py also writes
-# proxy redirects in netlify_frontend/_redirects. Example backend routes:
-# /admin/*, /customers/*, /vehicles/*, /services/*, /bookings/*
+# The build script uses Django's template engine to generate static HTML pages
+# into netlify_frontend/dist/. Demo CRUD data is kept in the visitor's browser
+# localStorage, separate from the Django + SQLite backend.
 
 [[headers]]
   for = "/static/*"
