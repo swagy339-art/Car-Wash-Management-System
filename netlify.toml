@@ -1,0 +1,15 @@
+﻿[build]
+  publish = "netlify_frontend"
+  command = "python netlify_frontend/build.py"
+
+[build.environment]
+  PYTHON_VERSION = "3.13"
+
+# When DJANGO_BACKEND_URL is set, netlify_frontend/build.py also writes
+# proxy redirects in netlify_frontend/_redirects. Example backend routes:
+# /admin/*, /customers/*, /vehicles/*, /services/*, /bookings/*
+
+[[headers]]
+  for = "/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

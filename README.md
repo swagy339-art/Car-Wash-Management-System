@@ -102,3 +102,17 @@ On macOS/Linux replace `python` with `python3`.
 - `Booking.customer` → ForeignKey to `Customer` (one customer, many bookings)
 - `Booking.vehicle` → ForeignKey to `Vehicle` (one vehicle, many bookings)
 - `Booking.service` → ForeignKey to `Service` (one service, many bookings)
+
+## Netlify (Frontend) Deployment
+
+This is a Django project (server-rendered). Netlify cannot run a standard Django + SQLite backend as a normal static site, so the repo includes a **static frontend** for Netlify plus the full Django backend.
+
+- **Netlify hosts:** `netlify_frontend/` (static dashboard frontend, Bootstrap/CSS/JS/images).
+- **Django hosts:** all real CRUD pages, admin, database, and validation (`python manage.py runserver`).
+
+### Deploy
+1. Connect this GitHub repo in Netlify.
+2. Build settings are in `netlify.toml` (`base=carwash_project`, `publish=netlify_frontend`, `command=python netlify_frontend/build.py`).
+3. To connect the live Django backend, deploy Django to a Python host (Render/Railway/PythonAnywhere/Fly.io) and set Netlify env var `DJANGO_BACKEND_URL` (e.g. `https://your-app.onrender.com`), then redeploy. The build writes the backend URL into the frontend and proxy redirect rules.
+
+Without `DJANGO_BACKEND_URL`, Netlify serves the frontend UI and management links explain how to connect the Django backend.
