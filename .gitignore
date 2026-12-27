@@ -64,3 +64,6 @@ desktop.ini
 .coverage
 htmlcov/
 .tox/
+
+# Local Netlify folder
+.netlify
