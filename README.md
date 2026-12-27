@@ -134,7 +134,7 @@ Without `DJANGO_BACKEND_URL`, Netlify serves the frontend UI and the management 
    ```
 4. In the **Web** tab, add a new **WSGI** app:
    - **Source code:** `/home/<your-username>/Car-Wash-Management-System`
-   - **WSGI configuration file:** edit it to point to `carwash_project.wsgi.application` and add the project root to `sys.path`.
+   - **WSGI configuration file:** copy the template from `pythonanywhere_wsgi.py.example` (replace `<your-username>` and set your secret key/hosts).
    - **Virtualenv:** leave as the system Python 3.12 (packages installed with `--user` are used).
    - **Static files:** URL `/static/` → `/home/<your-username>/Car-Wash-Management-System/staticfiles`
    - Reload the web app.

@@ -1,0 +1,31 @@
+"""Example PythonAnywhere WSGI configuration file.
+
+Copy the contents into the WSGI configuration file shown in your
+PythonAnywhere "Web" tab (usually /var/www/<username>_pythonanywhere_com_wsgi.py),
+replace <your-username> and <generate-a-long-random-secret>, then reload the web app.
+"""
+
+import os
+import sys
+
+# Add the repo root to sys.path so Django can import carwash_project.
+path = '/home/<your-username>/Car-Wash-Management-System'
+if path not in sys.path:
+    sys.path.insert(0, path)
+
+# Production settings (never commit your real secret key).
+os.environ['DJANGO_DEBUG'] = 'False'
+os.environ['DJANGO_SECRET_KEY'] = '<generate-a-long-random-secret>'
+os.environ['DJANGO_ALLOWED_HOSTS'] = (
+    '<your-username>.pythonanywhere.com,suds-and-shine-carwash.netlify.app'
+)
+os.environ['DJANGO_CSRF_TRUSTED_ORIGINS'] = (
+    'https://suds-and-shine-carwash.netlify.app,'
+    'https://<your-username>.pythonanywhere.com'
+)
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'carwash_project.settings')
+
+from django.core.wsgi import get_wsgi_application
+
+application = get_wsgi_application()
