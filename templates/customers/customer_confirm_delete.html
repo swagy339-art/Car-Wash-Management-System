@@ -14,10 +14,10 @@
       Are you sure you want to delete <strong>{{ customer.full_name }}</strong>?
       This will also delete their registered vehicles and bookings. This action cannot be undone.
     </p>
-    <form method="post">
+    <form method="post" class="d-flex flex-wrap gap-2">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Yes, Delete</button>
-      <a href="{% url 'customers:list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      <a href="{% url 'customers:list' %}" class="btn btn-outline-secondary">Cancel</a>
     </form>
   </div>
 </div>

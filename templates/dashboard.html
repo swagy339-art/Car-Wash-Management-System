@@ -55,7 +55,7 @@
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3">
-    <a href="{% url 'bookings:list' %}?status=Pending" class="text-decoration-none">
+    <a href="{% url 'bookings:list' %}?status=Pending" class="text-decoration-none stat-link">
       <div class="stat-card">
         <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
         <div>
@@ -66,7 +66,7 @@
     </a>
   </div>
   <div class="col-6 col-xl-3">
-    <a href="{% url 'bookings:list' %}?status=Completed" class="text-decoration-none">
+    <a href="{% url 'bookings:list' %}?status=Completed" class="text-decoration-none stat-link">
       <div class="stat-card">
         <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
         <div>
@@ -77,7 +77,7 @@
     </a>
   </div>
   <div class="col-6 col-xl-3">
-    <a href="{% url 'bookings:list' %}?status=Cancelled" class="text-decoration-none">
+    <a href="{% url 'bookings:list' %}?status=Cancelled" class="text-decoration-none stat-link">
       <div class="stat-card">
         <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
         <div>
@@ -88,7 +88,7 @@
     </a>
   </div>
   <div class="col-6 col-xl-3">
-    <a href="{% url 'bookings:list' %}" class="text-decoration-none">
+    <a href="{% url 'bookings:list' %}?date=today" class="text-decoration-none stat-link" title="View today's bookings">
       <div class="stat-card">
         <div class="stat-icon blue"><i class="bi bi-calendar-day"></i></div>
         <div>
@@ -135,7 +135,7 @@
               <td>
                 <span class="badge-status badge-{{ booking.status|lower }}">{{ booking.status }}</span>
               </td>
-              <td class="text-end">
+              <td class="text-end text-nowrap">
                 <a href="{% url 'bookings:update' booking.pk %}" class="btn btn-sm btn-outline-primary">
                   <i class="bi bi-pencil me-1"></i> Edit
                 </a>

@@ -377,3 +377,157 @@ class NavigationTests(BaseCarWashTests):
                 if url.startswith('/'):
                     target = self.client.get(url)
                     self.assertEqual(target.status_code, 200, f'Broken link {url} on {page}')
+
+
+class AuthenticationTests(BaseCarWashTests):
+    """Staff login/logout works; dashboard and CRUD pages stay public by design."""
+
+    def make_user(self):
+        return User.objects.create_user(
+            username='staffuser', password='StaffPass123!', is_staff=True
+        )
+
+    def make_superuser(self):
+        return User.objects.create_superuser(
+            username='boss', email='boss@example.com', password='SuperPass123!'
+        )
+
+    def test_login_pages_return_200(self):
+        for url in (reverse('login'), reverse('login-short'), '/accounts/login/', '/login/'):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            self.assertContains(response, 'Staff Login')
+            self.assertContains(response, 'name="password"')
+
+    def test_public_pages_stay_public_when_logged_out(self):
+        for name in ('dashboard', 'customers:list', 'vehicles:list', 'services:list', 'bookings:list'):
+            url = reverse(name)
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_staff_login_and_post_logout_flow(self):
+        self.make_user()
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'Staff Login')
+
+        response = self.client.post(reverse('login'), {
+            'username': 'staffuser', 'password': 'StaffPass123!',
+        })
+        self.assertRedirects(response, reverse('dashboard'))
+
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'staffuser')
+        self.assertContains(response, 'Log Out')
+
+        # Logout must not be triggerable by a simple GET link.
+        self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
+
+        response = self.client.post(reverse('logout'))
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_invalid_login_shows_form_errors(self):
+        self.make_user()
+        response = self.client.post(reverse('login'), {
+            'username': 'staffuser', 'password': 'WrongPassword',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].non_field_errors())
+        self.assertContains(response, 'alert-danger')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_next_redirect_is_safe(self):
+        self.make_user()
+        response = self.client.post(
+            reverse('login') + '?next=/bookings/',
+            {'username': 'staffuser', 'password': 'StaffPass123!', 'next': '/bookings/'},
+        )
+        self.assertRedirects(response, reverse('bookings:list'))
+
+        self.client.post(reverse('logout'))
+        response = self.client.post(reverse('login'), {
+            'username': 'staffuser', 'password': 'StaffPass123!',
+            'next': 'https://evil.example.com/phish',
+        })
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_admin_requires_login_and_superuser_can_access(self):
+        response = self.client.get(reverse('admin:index'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/admin/login/', response['Location'])
+
+        self.make_superuser()
+        response = self.client.post(reverse('login'), {
+            'username': 'boss', 'password': 'SuperPass123!',
+        })
+        self.assertRedirects(response, reverse('dashboard'))
+        response = self.client.get(reverse('admin:index'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Suds &amp; Shine Administration', html=True)
+
+    def test_branded_404_template(self):
+        from django.test import override_settings
+
+        with override_settings(DEBUG=False):
+            response = self.client.get('/page-that-does-not-exist/')
+        self.assertContains(response, 'Page Not Found', status_code=404)
+        self.assertContains(response, 'find that page', status_code=404)
+
+
+class BookingFilterTests(BaseCarWashTests):
+    def test_booking_create_prefills_date_and_time(self):
+        from django.utils import timezone
+
+        response = self.client.get(reverse('bookings:create'))
+        self.assertEqual(response.status_code, 200)
+        initial = response.context['form'].initial
+        self.assertEqual(initial['booking_date'], timezone.localdate())
+        self.assertIsNotNone(initial['booking_time'])
+
+    def test_date_filter_today_specific_and_invalid(self):
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        todays_booking = Booking.objects.create(
+            customer=self.customer, vehicle=self.second_vehicle, service=self.premium,
+            booking_date=today, booking_time=time(9, 0),
+        )
+        response = self.client.get(reverse('bookings:list'), {'date': 'today'})
+        self.assertEqual(response.status_code, 200)
+        ids = [b.pk for b in response.context['bookings']]
+        self.assertEqual(ids, [todays_booking.pk])
+        self.assertContains(response, 'Clear')
+
+        response = self.client.get(reverse('bookings:list'), {'date': '2026-12-26'})
+        ids = [b.pk for b in response.context['bookings']]
+        self.assertEqual(ids, [self.booking.pk])
+
+        response = self.client.get(reverse('bookings:list'), {'date': 'not-a-date'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['date_filter'], '')
+        self.assertEqual(len(response.context['bookings']), 2)
+
+    def test_dashboard_today_card_links_to_date_filter(self):
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, '?date=today')
+
+    def test_status_update_preserves_filters_via_next(self):
+        target = reverse('bookings:list') + '?status=Pending&q=Aarav'
+        response = self.client.post(
+            reverse('bookings:status', args=[self.booking.pk]),
+            {'status': Booking.STATUS_COMPLETED, 'next': target},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], target)
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, Booking.STATUS_COMPLETED)
+
+    def test_status_update_ignores_external_next(self):
+        response = self.client.post(
+            reverse('bookings:status', args=[self.booking.pk]),
+            {'status': Booking.STATUS_COMPLETED, 'next': 'https://evil.example.com/phish'},
+        )
+        self.assertRedirects(response, reverse('bookings:list'))
+
+    def test_status_form_includes_next_input(self):
+        response = self.client.get(reverse('bookings:list'), {'status': 'Pending'})
+        self.assertContains(response, 'name="next"')

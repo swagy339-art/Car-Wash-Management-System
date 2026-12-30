@@ -18,3 +18,7 @@ class VehicleForm(forms.ModelForm):
             }),
             'customer': forms.Select(attrs={'class': 'form-select'}),
         }
+
+    def clean_plate_number(self):
+        # Normalize plate numbers to uppercase so 'abc-1234' and 'ABC-1234' are treated the same.
+        return self.cleaned_data['plate_number'].strip().upper()

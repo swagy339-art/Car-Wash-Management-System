@@ -359,4 +359,117 @@ body {
   padding: 10px 14px;
   color: var(--navy);
   font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ---------- Refinements (auth, validation, tables & cards) ---------- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: var(--navy);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.user-chip i {
+  color: var(--blue);
+  font-size: 14px;
+}
+.sidebar button.nav-link {
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+  text-align: left;
+}
+.sidebar button.nav-link:hover {
+  color: #fff;
+  background: var(--navy-light);
+}
+
+.search-bar {
+  align-items: center;
+}
+.form-card .form-control,
+.form-card .form-select {
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  border-color: #cbd5e1;
+}
+.form-card .form-control:hover,
+.form-card .form-select:hover {
+  border-color: #94a3b8;
+}
+ul.errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  color: #dc3545;
+  font-size: 12.5px;
+}
+ul.errorlist li {
+  margin-bottom: 2px;
+}
+.field-invalid .form-control,
+.field-invalid .form-select {
+  border-color: #dc3545;
+}
+.field-invalid .form-control:focus,
+.field-invalid .form-select:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .15);
+}
+
+.stat-link {
+  display: block;
+  height: 100%;
+}
+.row > [class*="col"] > .stat-card {
+  height: 100%;
+}
+.table .btn-sm {
+  white-space: nowrap;
+}
+.plate-badge {
+  display: inline-block;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  letter-spacing: .4px;
+  color: var(--navy);
+}
+.table td.description-cell {
+  max-width: 420px;
+  color: var(--muted);
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 470px;
+}
+.auth-card {
+  border-radius: 14px;
+}
+
+@media (max-width: 575.98px) {
+  .topbar { flex-wrap: wrap; }
+  .search-bar .form-control,
+  .search-bar .form-select { max-width: 100% !important; flex: 1 1 100%; }
+  .table thead th { padding: 10px 12px; }
+  .table tbody td { padding: 11px 12px; }
 }

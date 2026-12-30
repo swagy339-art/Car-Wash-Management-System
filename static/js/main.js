@@ -52,6 +52,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (customerSelect) {
       customerSelect.addEventListener('change', filterVehicles);
+      vehicleSelect.addEventListener('change', function () {
+        selectedVehicle = vehicleSelect.value;
+      });
       filterVehicles();
     }
   }
@@ -59,8 +62,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (serviceSelect && pricePreview) {
     function updatePrice() {
       var option = serviceSelect.options[serviceSelect.selectedIndex];
-      pricePreview.textContent = option && option.dataset.price
-        ? 'Total price: $' + option.dataset.price
+      var price = option && option.dataset.price;
+      pricePreview.textContent = price !== undefined && price !== ''
+        ? 'Total price: $' + Number(price).toFixed(2)
         : 'Total price: —';
     }
     serviceSelect.addEventListener('change', updatePrice);

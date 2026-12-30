@@ -31,7 +31,13 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
 
 # Comma-separated hostnames, e.g. "yourname.pythonanywhere.com,suds-and-shine-carwash.netlify.app"
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+# Local development defaults to localhost; set DJANGO_ALLOWED_HOSTS in production.
+_default_allowed_hosts = '127.0.0.1,localhost' if DEBUG else ''
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get('DJANGO_ALLOWED_HOSTS', _default_allowed_hosts).split(',')
+    if h.strip()
+]
 
 # Comma-separated origins for cross-origin form POSTs (Netlify proxy), e.g. "https://suds-and-shine-carwash.netlify.app"
 CSRF_TRUSTED_ORIGINS = [
@@ -134,11 +140,18 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Staff authentication (dashboard and CRUD pages stay public by design;
+# staff login is used for Django Admin and optional staff sign-in).
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
 
 
 # Email

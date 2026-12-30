@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found — Suds &amp; Shine{% endblock %}
+{% block page_title %}Page Not Found{% endblock %}
+{% block page_subtitle %}The page you requested could not be found{% endblock %}
+
+{% block content %}
+<div class="card form-card mx-auto">
+  <div class="empty-state">
+    <i class="bi bi-signpost-split"></i>
+    <h5 class="fw-bold text-dark mb-2">We couldn't find that page</h5>
+    <p class="small mb-4">Check the address or return to the dashboard to continue managing the car wash.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+      <a href="{% url 'bookings:list' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-check me-1"></i> View Bookings</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

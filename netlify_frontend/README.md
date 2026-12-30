@@ -20,6 +20,8 @@ Only HTML5, Bootstrap 5, vanilla JavaScript, CSS, Python and Django are used.
 
 The generated pages use **JavaScript `localStorage`** (`suds_and_shine_demo_v1`) seeded with the same sample records as the Django migration. Edits, additions and deletions affect only the visitor's browser. A banner on every page says so and offers **Reset demo data**.
 
+Validation and filtering match the Django app: non-negative service prices, phone number validation, uppercase plate numbers, customer–vehicle matching, and booking search + status + date filters (including `?date=today` from the dashboard's Today's Bookings card and `?status=...` from the status cards).
+
 The real Django backend and SQLite database are untouched in this repository:
 
 ```sh

@@ -50,7 +50,10 @@ class BookingForm(forms.ModelForm):
             'vehicle': VehicleSelect(attrs={'class': 'form-select', 'id': 'id_vehicle'}),
             'service': ServiceSelect(attrs={'class': 'form-select', 'id': 'id_service'}),
             'booking_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'booking_time': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
+            'booking_time': forms.TimeInput(
+                format='%H:%M',
+                attrs={'class': 'form-control', 'type': 'time'},
+            ),
             'status': forms.Select(attrs={'class': 'form-select'}),
         }
 

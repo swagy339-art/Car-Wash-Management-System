@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Staff Login — Suds &amp; Shine{% endblock %}
+{% block page_title %}Staff Login{% endblock %}
+{% block page_subtitle %}Sign in for staff and administrator access{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper mx-auto">
+  <div class="card auth-card shadow-sm">
+    <div class="card-body p-4 p-sm-5">
+      <div class="text-center mb-4">
+        <img src="{% static 'images/logo.svg' %}" alt="Suds &amp; Shine logo" width="54" height="54" class="mb-3 rounded-3">
+        <h2 class="h4 fw-bold mb-1">Suds &amp; Shine Staff</h2>
+        <p class="text-muted small mb-0">Log in with your staff or administrator account</p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="mb-3 {% if form.username.errors %}field-invalid{% endif %}">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            {{ form.username.errors }}
+          {% endif %}
+        </div>
+
+        <div class="mb-4 {% if form.password.errors %}field-invalid{% endif %}">
+          <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            {{ form.password.errors }}
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Log In
+        </button>
+        <div class="d-flex justify-content-between small">
+          <a href="{% url 'dashboard' %}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+          <a href="{% url 'admin:index' %}" class="text-decoration-none">Django Admin <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </form>
+
+      <p class="text-muted small text-center mt-4 mb-0 pt-3 border-top">
+        Dashboard, customers, vehicles, services and bookings are open to everyone without logging in.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

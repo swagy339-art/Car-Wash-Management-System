@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CustomerForm
@@ -8,7 +8,7 @@ from .models import Customer
 
 def customer_list(request):
     query = request.GET.get('q', '').strip()
-    customers = Customer.objects.all()
+    customers = Customer.objects.annotate(vehicle_count=Count('vehicles'))
     if query:
         customers = customers.filter(
             Q(full_name__icontains=query)

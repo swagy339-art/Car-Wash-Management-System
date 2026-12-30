@@ -79,6 +79,13 @@
     return '<span class="badge-status ' + statusClass(status) + '">' + esc(status) + '</span>';
   }
 
+  function isValidPhone(value) {
+    var trimmed = String(value || '').trim();
+    if (!/^\+?[0-9\s().-]+$/.test(trimmed)) return false;
+    var digits = trimmed.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
   function showToast(message, variant) {
     var container = document.getElementById('toastContainer');
     if (!container) return;
@@ -265,7 +272,7 @@
         '<td>' + formatDate(b.booking_date) + ' · ' + esc(b.booking_time || '') + '</td>' +
         '<td class="fw-semibold">' + money(b.total_price) + '</td>' +
         '<td>' + statusBadge(b.status) + '</td>' +
-        '<td class="text-end"><a href="/bookings/?edit=' + b.id + '" class="btn btn-sm btn-outline-primary">' +
+        '<td class="text-end text-nowrap"><a href="/bookings/?edit=' + b.id + '" class="btn btn-sm btn-outline-primary">' +
           '<i class="bi bi-pencil me-1"></i> Edit</a></td>' +
         '</tr>';
     }).join('');
@@ -317,11 +324,11 @@
     }
     tbody.innerHTML = rows.map(function (v) {
       return '<tr>' +
-        '<td class="fw-semibold">' + esc(v.plate_number) + '</td>' +
+        '<td class="fw-semibold text-nowrap"><span class="plate-badge">' + esc(v.plate_number) + '</span></td>' +
         '<td>' + esc(v.car_model) + '</td>' +
         '<td>' + esc(v.car_color) + '</td>' +
         '<td>' + esc(nameOf(state.customers, v.customer_id)) + '</td>' +
-        '<td class="text-end">' + actionButtons('vehicles', v.id) + '</td>' +
+        '<td class="text-end text-nowrap">' + actionButtons('vehicles', v.id) + '</td>' +
         '</tr>';
     }).join('');
   }
@@ -355,8 +362,12 @@
   function renderBookings() {
     var term = (document.getElementById('bookingSearch').value || '').trim().toLowerCase();
     var status = document.getElementById('statusFilter').value;
+    var dateEl = document.getElementById('dateFilter');
+    var dateVal = dateEl ? dateEl.value : '';
+    var filtered = !!(term || status || dateVal);
     var rows = sortedBookings(state.bookings).filter(function (b) {
       if (status && b.status !== status) return false;
+      if (dateVal && b.booking_date !== dateVal) return false;
       if (!term) return true;
       var vehicle = byId(state.vehicles, b.vehicle_id);
       var service = byId(state.services, b.service_id);
@@ -370,12 +381,12 @@
       return haystack.includes(term);
     });
     setText('bookingCount', rows.length + (rows.length === 1 ? ' booking' : ' bookings') +
-      ((term || status) ? ' (filtered)' : ''));
+      (filtered ? ' (filtered)' : ''));
     var tbody = document.getElementById('bookingRows');
     if (!rows.length) {
       tbody.innerHTML = emptyRow(8, 'bi-calendar-x', 'No bookings found',
-        (term || status) ? 'Try clearing the search or status filter.' : 'Create your first booking to get started.',
-        (term || status) ? '' : '<button type="button" class="btn btn-primary btn-sm" id="emptyAddBooking">New Booking</button>');
+        filtered ? 'Try clearing the search or filters.' : 'Create your first booking to get started.',
+        filtered ? '' : '<button type="button" class="btn btn-primary btn-sm" id="emptyAddBooking">New Booking</button>');
       var emptyBtn = document.getElementById('emptyAddBooking');
       if (emptyBtn) emptyBtn.addEventListener('click', function () { openForm('bookings'); });
       return;
@@ -396,7 +407,7 @@
         '<td class="fw-semibold">' + money(b.total_price) + '</td>' +
         '<td><select class="form-select form-select-sm status-select ' + statusClass(b.status) +
           '" data-status-id="' + b.id + '" aria-label="Status for booking #' + b.id + '">' + options + '</select></td>' +
-        '<td class="text-end">' + actionButtons('bookings', b.id) + '</td>' +
+        '<td class="text-end text-nowrap">' + actionButtons('bookings', b.id) + '</td>' +
         '</tr>';
     }).join('');
   }
@@ -587,6 +598,9 @@
       var fullName = val('full_name');
       var phone = val('phone');
       if (!fullName || !phone) { formError('Full name and phone are required.'); return; }
+      if (!isValidPhone(phone)) {
+        formError('Enter a valid phone number (7 to 15 digits; digits, spaces and +, -, ( ) only).'); return;
+      }
       var customer = {
         id: formId || nextId(state.customers),
         full_name: fullName,
@@ -600,7 +614,7 @@
         state.customers.push(customer);
       }
     } else if (entity === 'vehicles') {
-      var plate = val('plate_number');
+      var plate = val('plate_number').toUpperCase();
       var model = val('car_model');
       var color = val('car_color');
       var cId = Number(val('customer'));
@@ -800,20 +814,41 @@
         render();
       });
     });
+    var dateFilter = document.getElementById('dateFilter');
+    if (dateFilter) {
+      dateFilter.addEventListener('change', render);
+    }
+    var todayBtn = document.getElementById('todayBookingsBtn');
+    if (todayBtn) {
+      todayBtn.addEventListener('click', function () {
+        if (dateFilter) dateFilter.value = todayISO();
+        render();
+      });
+    }
     var clearBookings = document.getElementById('clearBookingFilters');
     if (clearBookings) {
       clearBookings.addEventListener('click', function () {
         document.getElementById('bookingSearch').value = '';
         document.getElementById('statusFilter').value = '';
+        if (dateFilter) dateFilter.value = '';
         render();
       });
     }
+    var urlParams = new URLSearchParams(window.location.search);
     var statusFilter = document.getElementById('statusFilter');
     if (statusFilter) {
       statusFilter.addEventListener('change', render);
-      var requestedStatus = new URLSearchParams(window.location.search).get('status');
+      var requestedStatus = urlParams.get('status');
       if (requestedStatus && STATUSES.indexOf(requestedStatus) !== -1) {
         statusFilter.value = requestedStatus;
+      }
+    }
+    if (dateFilter) {
+      var requestedDate = urlParams.get('date');
+      if (requestedDate === 'today') {
+        dateFilter.value = todayISO();
+      } else if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+        dateFilter.value = requestedDate;
       }
     }
 

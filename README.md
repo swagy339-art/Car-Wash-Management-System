@@ -4,11 +4,12 @@ A simple, beginner-friendly **Django** project for managing a small car wash bus
 
 ## Features
 
-- **Dashboard** — total customers, registered cars, available services, total bookings, and recent bookings
-- **Customers** — add, view, edit, delete, search (name, phone, address)
-- **Vehicles** — register, view, edit, delete (plate number, model, color, customer)
-- **Services** — add, view, update, delete (name, description, price); seeded with Basic Wash, Premium Wash, Interior Cleaning, Full Cleaning
-- **Bookings** — create, view, edit, delete, search/filter, and quick status change (Pending / Completed / Cancelled); total price is set automatically from the selected service
+- **Dashboard** — total customers, registered cars, available services, total bookings, recent bookings, and clickable status/date cards (Today's Bookings opens `/bookings/?date=today`)
+- **Customers** — add, view, edit, delete, search (name, phone, address); phone numbers are validated server-side
+- **Vehicles** — register, view, edit, delete (plate number, model, color, customer); plate numbers are normalized to uppercase and kept unique
+- **Services** — add, view, update, delete (name, description, price); negative prices are rejected on the server as well as in the browser; seeded with Basic Wash, Premium Wash, Interior Cleaning, Full Cleaning
+- **Bookings** — create, view, edit, delete, search by text, filter by status and/or date (`?date=today` or `?date=YYYY-MM-DD`), and quick status change (Pending / Completed / Cancelled) that keeps your active filters; total price is set automatically from the selected service; new booking forms pre-fill today's date and current time
+- **Staff authentication & Django Admin** — staff login at `/accounts/login/` (also `/login/`), POST-only logout, branded login and 404 pages, and a customized Django Admin at `/admin/`
 
 ## Project Structure
 
@@ -19,13 +20,15 @@ carwash_project/
 ├── carwash_project/      # Project settings and root URLs
 │   ├── settings.py
 │   ├── urls.py
+│   ├── forms.py          # Styled staff authentication form
 │   ├── views.py          # Dashboard view
 │   └── wsgi.py
 ├── customers/            # Customer model, form, views, URLs, admin
 ├── vehicles/             # Vehicle model, form, views, URLs, admin
 ├── services/             # Service model, form, views, URLs, admin
 ├── bookings/             # Booking model, form, views, URLs, admin, sample data migration
-├── templates/            # All HTML templates (base.html + per-app templates)
+├── templates/            # All HTML templates (base.html, 404.html, registration/login.html + per-app templates)
+├── netlify_frontend/     # Static Netlify demo (generated HTML + localStorage JS)
 └── static/
     ├── css/style.css     # Blue / white / dark car wash theme
     ├── images/logo.svg
@@ -58,7 +61,16 @@ python manage.py migrate
 python3 manage.py migrate
 ```
 
-### 3. Create an admin (superuser) account
+### 3. Admin / staff account
+
+For this local workspace, a development superuser already exists in `carwash_project/db.sqlite3` (only if you are using that exact local database file):
+
+- **Username:** `admin`
+- **Password:** `Admin@123`
+
+`db.sqlite3` is listed in `.gitignore` and is **never** committed or pushed to GitHub, so this account stays on your machine. Change the password if you ever share this database, and never use `Admin@123` on a public server.
+
+To create another account on a fresh machine (or a fresh database):
 
 ```bash
 # Windows
@@ -80,7 +92,14 @@ python manage.py runserver
 python3 manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000/** in your browser for the dashboard, and **http://127.0.0.1:8000/admin/** to log in with your superuser account.
+Open **http://127.0.0.1:8000/** in your browser for the dashboard.
+
+### Authentication and access rules
+
+- **Dashboard and CRUD pages stay public** (`/`, `/customers/`, `/vehicles/`, `/services/`, `/bookings/`). Anyone can view and manage car wash records without logging in — this is intentional for a single-shop desk dashboard.
+- **Django Admin is protected** (`/admin/`). Anonymous visitors are redirected to `/admin/login/`; only staff/superusers can sign in.
+- **Staff login page** is available at **`http://127.0.0.1:8000/accounts/login/`** (or `http://127.0.0.1:8000/login/`) for staff who want an authenticated session (e.g. to switch between site and admin without logging in twice).
+- **Log out** uses the **Log Out** button in the sidebar (submits a POST form for CSRF safety, never a GET link).
 
 ## Useful Commands
 
@@ -123,3 +142,6 @@ python -m http.server 8765 --bind 127.0.0.1 --directory netlify_frontend/dist
 
 ### Production environment variables (optional, for hosting the Django app elsewhere)
 `carwash_project/settings.py` reads `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` from the environment. Never commit secret keys or `.env` files.
+
+- **Allowed hosts:** when `DJANGO_DEBUG=True` (default for local development), `ALLOWED_HOSTS` defaults to `127.0.0.1,localhost`. When `DJANGO_DEBUG=False`, `ALLOWED_HOSTS` is empty unless `DJANGO_ALLOWED_HOSTS` is set — always set `DJANGO_ALLOWED_HOSTS` to your domain(s) in production.
+- **Netlify asset caching:** `/static/*` uses `Cache-Control: public, max-age=3600` (1 hour, not `immutable`) and CSS/JS links carry a `?v=` version query so updates appear promptly after a deploy.
