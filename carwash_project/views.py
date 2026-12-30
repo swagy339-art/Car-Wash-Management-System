@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.shortcuts import render
 from django.utils import timezone
 from bookings.models import Booking
@@ -20,4 +21,5 @@ def dashboard(request):
         'recent_bookings': Booking.objects.select_related(
             'customer', 'vehicle', 'service'
         )[:6],
+        'customers': Customer.objects.annotate(vehicle_count=Count('vehicles'))[:12],
     })

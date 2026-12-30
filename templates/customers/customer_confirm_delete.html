@@ -17,7 +17,7 @@
     <form method="post" class="d-flex flex-wrap gap-2">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Yes, Delete</button>
-      <a href="{% url 'customers:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      <a href="{% url 'customers:detail' customer.pk %}" class="btn btn-outline-secondary">Cancel</a>
     </form>
   </div>
 </div>

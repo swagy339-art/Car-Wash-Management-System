@@ -11,6 +11,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // Clickable table rows (e.g. customer rows): open the row's target URL,
+  // but never hijack clicks on links, buttons, forms or form controls.
+  document.addEventListener('click', function (event) {
+    if (event.button && event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a, button, input, select, textarea, label, form')) return;
+    var row = event.target.closest('tr[data-href]');
+    if (row) window.location.assign(row.dataset.href);
+  });
+
   // On booking forms, show only vehicles belonging to the chosen customer
   // and display the selected service price.
   var customerSelect = document.getElementById('id_customer');

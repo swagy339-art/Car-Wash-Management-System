@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.full_name }} — Suds &amp; Shine{% endblock %}
+{% block page_title %}{{ customer.full_name }}{% endblock %}
+{% block page_subtitle %}Customer #{{ customer.pk }} — profile, vehicles and bookings{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'customers:list' %}">Customers</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ customer.full_name }}</li>
+  </ol>
+</nav>
+
+<div class="card mb-4">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="customer-avatar" aria-hidden="true">
+        {{ customer.full_name|first|upper }}
+      </div>
+      <div>
+        <h2 class="card-title fs-5">{{ customer.full_name }}</h2>
+        <p class="card-subtitle">Customer #{{ customer.pk }}</p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 detail-hero-actions">
+      <a href="{% url 'customers:update' customer.pk %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-pencil me-1"></i> Edit Customer
+      </a>
+      <a href="{% url 'customers:delete' customer.pk %}" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-trash me-1"></i> Delete
+      </a>
+      <a href="{% url 'customers:list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Customers
+      </a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-label">Phone Number</div>
+        <div class="detail-value"><a href="tel:{{ customer.phone }}" class="text-decoration-none">{{ customer.phone }}</a></div>
+      </div>
+      <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-label">Address</div>
+        <div class="detail-value">{{ customer.address|default:"—" }}</div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="detail-label">Registered Vehicles</div>
+        <div class="detail-value">{{ vehicles|length }}</div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="detail-label">Completed Spend</div>
+        <div class="detail-value">${{ completed_total }}</div>
+      </div>
+    </div>
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center gap-2 small text-muted">
+      <span class="fw-semibold me-1">Booking breakdown ({{ bookings|length }} total · value ${{ total_value }}):</span>
+      <span class="badge-status badge-pending">{{ status_counts.Pending|default:0 }} Pending</span>
+      <span class="badge-status badge-completed">{{ status_counts.Completed|default:0 }} Completed</span>
+      <span class="badge-status badge-cancelled">{{ status_counts.Cancelled|default:0 }} Cancelled</span>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="card-title">Registered Vehicles</h2>
+      <p class="card-subtitle">{{ vehicles|length }} vehicle{{ vehicles|length|pluralize }} owned by {{ customer.full_name }}</p>
+    </div>
+    <a href="{% url 'vehicles:create' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i> Register Vehicle
+    </a>
+  </div>
+  {% if vehicles %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Plate Number</th>
+            <th>Car Model</th>
+            <th>Color</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vehicle in vehicles %}
+            <tr>
+              <td class="text-nowrap"><span class="plate-badge">{{ vehicle.plate_number }}</span></td>
+              <td class="fw-semibold">{{ vehicle.car_model }}</td>
+              <td>{{ vehicle.car_color }}</td>
+              <td class="text-end text-nowrap">
+                <div class="action-buttons">
+                  <a href="{% url 'vehicles:update' vehicle.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </a>
+                  <a href="{% url 'vehicles:delete' vehicle.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Delete
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-car-front"></i>
+      <h6 class="mb-1">No vehicles registered</h6>
+      <p class="small mb-3">This customer does not have any vehicles registered yet.</p>
+      <a href="{% url 'vehicles:create' %}" class="btn btn-primary btn-sm">Register Vehicle</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="card-title">Booking History</h2>
+      <p class="card-subtitle">Appointments for {{ customer.full_name }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'bookings:list' %}?q={{ customer.full_name|urlencode }}" class="btn btn-outline-primary btn-sm">View in Bookings</a>
+      <a href="{% url 'bookings:create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> New Booking
+      </a>
+    </div>
+  </div>
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vehicle</th>
+            <th>Service</th>
+            <th>Date &amp; Time</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td class="fw-semibold">#{{ booking.pk }}</td>
+              <td>{{ booking.vehicle.car_model }} <span class="text-muted small">({{ booking.vehicle.plate_number }})</span></td>
+              <td>{{ booking.service.name }}</td>
+              <td class="text-nowrap">{{ booking.booking_date|date:"d M Y" }} · {{ booking.booking_time|time:"H:i" }}</td>
+              <td class="fw-semibold">${{ booking.total_price }}</td>
+              <td><span class="badge-status badge-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+              <td class="text-end text-nowrap">
+                <div class="action-buttons">
+                  <a href="{% url 'bookings:update' booking.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </a>
+                  <a href="{% url 'bookings:delete' booking.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Delete
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-x"></i>
+      <h6 class="mb-1">No bookings yet</h6>
+      <p class="small mb-3">Create a booking for this customer to see their appointment history here.</p>
+      <a href="{% url 'bookings:create' %}" class="btn btn-primary btn-sm">New Booking</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

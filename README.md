@@ -5,7 +5,7 @@ A simple, beginner-friendly **Django** project for managing a small car wash bus
 ## Features
 
 - **Dashboard** — total customers, registered cars, available services, total bookings, recent bookings, and clickable status/date cards (Today's Bookings opens `/bookings/?date=today`)
-- **Customers** — add, view, edit, delete, search (name, phone, address); phone numbers are validated server-side
+- **Customers** — add, view, edit, delete, search (name, phone, address); phone numbers are validated server-side; customer names and clickable rows open a dedicated **Customer Detail** page (`/customers/<id>/`) with their profile, registered vehicles, booking history and working Edit/Delete actions
 - **Vehicles** — register, view, edit, delete (plate number, model, color, customer); plate numbers are normalized to uppercase and kept unique
 - **Services** — add, view, update, delete (name, description, price); negative prices are rejected on the server as well as in the browser; seeded with Basic Wash, Premium Wash, Interior Cleaning, Full Cleaning
 - **Bookings** — create, view, edit, delete, search by text, filter by status and/or date (`?date=today` or `?date=YYYY-MM-DD`), and quick status change (Pending / Completed / Cancelled) that keeps your active filters; total price is set automatically from the selected service; new booking forms pre-fill today's date and current time
@@ -134,11 +134,14 @@ Netlify cannot run a standard Django + SQLite server as a normal static site. Th
 2. `netlify.toml` sets `command = "python netlify_frontend/build.py"` and `publish = "netlify_frontend/dist"` with `PYTHON_VERSION = "3.13"`.
 3. Netlify runs the Python build script, which writes the generated pages and `_redirects` into `netlify_frontend/dist/`, then publishes that folder.
 
+Customer selection works on both: customer names are real links to `/customers/<id>/`, and customer rows carry `data-href` navigation that ignores clicks on Edit/Delete buttons and links. On Netlify, `build.py` writes `customers/detail/index.html` and `_redirects` rewrites `/customers/:id/` to it (status `200`, before the `/*` 404 fallback); `demo.js` renders the matching browser-local customer and handles missing/deleted IDs gracefully.
+
 ### Local preview of the static site
 ```sh
 python netlify_frontend/build.py
-python -m http.server 8765 --bind 127.0.0.1 --directory netlify_frontend/dist
+python netlify_frontend/serve_local.py   # http://127.0.0.1:8765/ (mirrors _redirects)
 ```
+(`python -m http.server` alone does not apply `_redirects`, so `/customers/<id>/` would 404 under it.)
 
 ### Production environment variables (optional, for hosting the Django app elsewhere)
 `carwash_project/settings.py` reads `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` from the environment. Never commit secret keys or `.env` files.

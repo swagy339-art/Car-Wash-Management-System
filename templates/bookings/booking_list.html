@@ -54,7 +54,7 @@
           {% for booking in bookings %}
             <tr>
               <td class="fw-semibold">#{{ booking.pk }}</td>
-              <td>{{ booking.customer.full_name }}</td>
+              <td><a href="{% url 'customers:detail' booking.customer_id %}" class="customer-link">{{ booking.customer.full_name }}</a></td>
               <td>{{ booking.vehicle.car_model }} <span class="text-muted small">({{ booking.vehicle.plate_number }})</span></td>
               <td>{{ booking.service.name }}</td>
               <td>{{ booking.booking_date|date:"d M Y" }}<br><span class="text-muted small">{{ booking.booking_time|time:"H:i" }}</span></td>

@@ -9,12 +9,14 @@
   'use strict';
 
   var STORAGE_KEY = 'suds_and_shine_demo_v1';
+  var FLASH_KEY = 'suds_and_shine_demo_flash_v1';
   var STATUSES = ['Pending', 'Completed', 'Cancelled'];
   var page = document.body.dataset.page || 'dashboard';
   var state = null;
   var confirmCallback = null;
   var formEntity = null;
   var formId = null;
+  var bookingCustomerFilter = null;
 
   /* ---------- Small helpers ---------- */
 
@@ -63,6 +65,41 @@
   function nameOf(collection, id) {
     var item = byId(collection, id);
     return item ? (item.full_name || item.name || item.car_model || '') : '—';
+  }
+
+  function customerUrl(id) {
+    return '/customers/' + encodeURIComponent(id) + '/';
+  }
+
+  function customerLink(customer) {
+    if (!customer) return '<span class="text-muted">—</span>';
+    return '<a href="' + customerUrl(customer.id) + '" class="customer-link">' +
+      esc(customer.full_name) + '</a>';
+  }
+
+  function customerInitials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+
+  function detailCustomerId() {
+    var match = window.location.pathname.match(/^\/customers\/(\d+)\/?$/);
+    if (match) return Number(match[1]);
+    var raw = new URLSearchParams(window.location.search).get('id') || '';
+    if (/^\d+$/.test(raw)) return Number(raw);
+    return null;
+  }
+
+  function showFlashMessage() {
+    try {
+      var msg = sessionStorage.getItem(FLASH_KEY);
+      if (msg) {
+        sessionStorage.removeItem(FLASH_KEY);
+        showToast(msg, 'success');
+      }
+    } catch (err) { /* sessionStorage unavailable */ }
   }
 
   function nextId(collection) {
@@ -263,9 +300,10 @@
     tbody.innerHTML = recent.map(function (b) {
       var vehicle = byId(data.vehicles, b.vehicle_id);
       var service = byId(data.services, b.service_id);
+      var customer = byId(data.customers, b.customer_id);
       return '<tr>' +
         '<td class="fw-semibold">#' + b.id + '</td>' +
-        '<td>' + esc(nameOf(data.customers, b.customer_id)) + '</td>' +
+        '<td>' + customerLink(customer) + '</td>' +
         '<td>' + esc(vehicle ? vehicle.car_model : '—') +
           (vehicle ? ' <span class="text-muted small">(' + esc(vehicle.plate_number) + ')</span>' : '') + '</td>' +
         '<td>' + esc(service ? service.name : '—') + '</td>' +
@@ -276,6 +314,34 @@
           '<i class="bi bi-pencil me-1"></i> Edit</a></td>' +
         '</tr>';
     }).join('');
+
+    var tiles = document.getElementById('dashboardCustomerTiles');
+    if (tiles) {
+      if (!data.customers.length) {
+        tiles.innerHTML = '<div class="col-12 text-muted small py-2">' +
+          'No customers yet. Use "Add Customer" above or <a href="/customers/" class="customer-link">open the Customer Directory</a>.</div>';
+      } else {
+        tiles.innerHTML = data.customers.map(function (c) {
+          var vehicleCount = data.vehicles.filter(function (v) {
+            return v.customer_id === c.id;
+          }).length;
+          return '<div class="col-12 col-sm-6 col-xl-3">' +
+            '<a href="' + customerUrl(c.id) + '" class="customer-tile-link">' +
+              '<div class="d-flex align-items-center gap-3">' +
+                '<div class="customer-avatar customer-avatar-sm" aria-hidden="true">' + esc(customerInitials(c.full_name)) + '</div>' +
+                '<div class="flex-grow-1" style="min-width:0;">' +
+                  '<div class="customer-tile-name text-truncate">' + esc(c.full_name) + '</div>' +
+                  '<div class="small text-muted text-truncate">' + esc(c.phone) + '</div>' +
+                  '<div class="small text-primary fw-semibold mt-1">' + vehicleCount +
+                    ' vehicle' + (vehicleCount === 1 ? '' : 's') +
+                    ' <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i></div>' +
+                '</div>' +
+              '</div>' +
+            '</a>' +
+          '</div>';
+        }).join('');
+      }
+    }
   }
 
   function renderCustomers() {
@@ -295,12 +361,21 @@
       return;
     }
     tbody.innerHTML = rows.map(function (c) {
-      return '<tr>' +
+      var url = customerUrl(c.id);
+      return '<tr class="clickable-row" data-href="' + url + '">' +
         '<td class="text-muted">#' + c.id + '</td>' +
-        '<td class="fw-semibold">' + esc(c.full_name) + '</td>' +
-        '<td>' + esc(c.phone) + '</td>' +
+        '<td><a href="' + url + '" class="customer-link">' + esc(c.full_name) + '</a></td>' +
+        '<td class="text-nowrap">' + esc(c.phone) + '</td>' +
         '<td class="text-muted">' + esc(c.address || '—') + '</td>' +
-        '<td class="text-end">' + actionButtons('customers', c.id) + '</td>' +
+        '<td class="text-end text-nowrap">' +
+          '<div class="action-buttons">' +
+            '<a href="' + url + '" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i> View</a>' +
+            '<button type="button" class="btn btn-sm btn-outline-primary" data-edit="customers" data-id="' + c.id + '">' +
+              '<i class="bi bi-pencil me-1"></i> Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-danger" data-delete="customers" data-id="' + c.id + '">' +
+              '<i class="bi bi-trash me-1"></i> Delete</button>' +
+          '</div>' +
+        '</td>' +
         '</tr>';
     }).join('');
   }
@@ -327,7 +402,7 @@
         '<td class="fw-semibold text-nowrap"><span class="plate-badge">' + esc(v.plate_number) + '</span></td>' +
         '<td>' + esc(v.car_model) + '</td>' +
         '<td>' + esc(v.car_color) + '</td>' +
-        '<td>' + esc(nameOf(state.customers, v.customer_id)) + '</td>' +
+        '<td>' + customerLink(byId(state.customers, v.customer_id)) + '</td>' +
         '<td class="text-end text-nowrap">' + actionButtons('vehicles', v.id) + '</td>' +
         '</tr>';
     }).join('');
@@ -364,8 +439,9 @@
     var status = document.getElementById('statusFilter').value;
     var dateEl = document.getElementById('dateFilter');
     var dateVal = dateEl ? dateEl.value : '';
-    var filtered = !!(term || status || dateVal);
+    var filtered = !!(term || status || dateVal || bookingCustomerFilter);
     var rows = sortedBookings(state.bookings).filter(function (b) {
+      if (bookingCustomerFilter && b.customer_id !== bookingCustomerFilter) return false;
       if (status && b.status !== status) return false;
       if (dateVal && b.booking_date !== dateVal) return false;
       if (!term) return true;
@@ -399,7 +475,7 @@
       }).join('');
       return '<tr>' +
         '<td class="fw-semibold">#' + b.id + '</td>' +
-        '<td>' + esc(nameOf(state.customers, b.customer_id)) + '</td>' +
+        '<td>' + customerLink(byId(state.customers, b.customer_id)) + '</td>' +
         '<td>' + esc(vehicle ? vehicle.car_model : '—') +
           (vehicle ? ' <span class="text-muted small">(' + esc(vehicle.plate_number) + ')</span>' : '') + '</td>' +
         '<td>' + esc(service ? service.name : '—') + '</td>' +
@@ -410,6 +486,206 @@
         '<td class="text-end text-nowrap">' + actionButtons('bookings', b.id) + '</td>' +
         '</tr>';
     }).join('');
+
+    var notice = document.getElementById('customerFilterNotice');
+    if (notice) {
+      if (bookingCustomerFilter) {
+        var filterCustomer = byId(state.customers, bookingCustomerFilter);
+        var label = filterCustomer ? filterCustomer.full_name : ('Customer #' + bookingCustomerFilter);
+        notice.innerHTML = '<div class="alert alert-primary py-1 px-2 mb-0 small d-inline-flex flex-wrap align-items-center gap-2" role="status">' +
+          '<span><i class="bi bi-funnel-fill me-1"></i>Filtered by customer: <strong>' + esc(label) + '</strong></span>' +
+          '<a href="/bookings/" class="btn btn-sm btn-outline-primary py-0 px-2" id="clearCustomerFilterLink">Clear filter</a></div>';
+      } else {
+        notice.innerHTML = '';
+      }
+    }
+  }
+
+  /* ---------- Customer detail page ---------- */
+
+  function renderCustomerDetail() {
+    var root = document.getElementById('customerDetailRoot');
+    if (!root) return;
+
+    var id = detailCustomerId();
+    var customer = id != null ? byId(state.customers, id) : null;
+    var crumb = document.getElementById('detailBreadcrumbName');
+    var heading = document.querySelector('.page-heading');
+    var subtitle = document.querySelector('.page-subtitle');
+
+    if (!customer) {
+      if (crumb) crumb.textContent = 'Not found';
+      if (heading) heading.textContent = 'Customer Details';
+      if (subtitle) subtitle.textContent = 'Customer profile, registered vehicles and bookings';
+      document.title = 'Customer Not Found — Suds & Shine';
+      var reason = id == null
+        ? 'This link did not include a valid customer ID.'
+        : 'There is no customer with ID #' + id + ' in the current browser data. They may have been deleted, or the link is incorrect.';
+      root.innerHTML = '<div class="card">' +
+        '<div class="empty-state">' +
+          '<i class="bi bi-person-x"></i>' +
+          '<h2 class="h5 fw-bold text-dark mb-2">Customer not found</h2>' +
+          '<p class="small mb-4 mx-auto" style="max-width:480px;">' + esc(reason) + '</p>' +
+          '<div class="d-flex flex-wrap justify-content-center gap-2">' +
+            '<a href="/customers/" class="btn btn-primary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Customers</a>' +
+            '<button type="button" class="btn btn-outline-primary btn-sm" data-add-customer-modal="1">' +
+              '<i class="bi bi-person-plus me-1"></i> Add New Customer</button>' +
+            '<a href="/" class="btn btn-outline-secondary btn-sm">Dashboard</a>' +
+          '</div>' +
+        '</div></div>';
+      return;
+    }
+
+    if (crumb) crumb.textContent = customer.full_name;
+    if (heading) heading.textContent = customer.full_name;
+    if (subtitle) subtitle.textContent = 'Customer #' + customer.id + ' — profile, vehicles and bookings';
+    document.title = customer.full_name + ' — Suds & Shine';
+
+    var vehicles = state.vehicles.filter(function (v) { return v.customer_id === customer.id; });
+    var bookings = sortedBookings(state.bookings.filter(function (b) { return b.customer_id === customer.id; }));
+    var counts = { Pending: 0, Completed: 0, Cancelled: 0 };
+    var completedSpend = 0;
+    var totalValue = 0;
+    bookings.forEach(function (b) {
+      if (counts[b.status] != null) counts[b.status] += 1;
+      var amount = Number(b.total_price) || 0;
+      totalValue += amount;
+      if (b.status === 'Completed') completedSpend += amount;
+    });
+
+    var telHref = String(customer.phone || '').replace(/[^\d+]/g, '');
+    var html = '<div class="card mb-4">' +
+      '<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">' +
+        '<div class="d-flex align-items-center gap-3">' +
+          '<div class="customer-avatar" aria-hidden="true">' + esc(customerInitials(customer.full_name)) + '</div>' +
+          '<div>' +
+            '<h2 class="card-title fs-5">' + esc(customer.full_name) + '</h2>' +
+            '<p class="card-subtitle">Customer #' + customer.id + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-2 detail-hero-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-edit="customers" data-id="' + customer.id + '">' +
+            '<i class="bi bi-pencil me-1"></i> Edit Customer</button>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm" data-delete="customers" data-id="' + customer.id + '">' +
+            '<i class="bi bi-trash me-1"></i> Delete</button>' +
+          '<a href="/customers/" class="btn btn-outline-secondary btn-sm">' +
+            '<i class="bi bi-arrow-left me-1"></i> Back to Customers</a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="row g-4">' +
+          '<div class="col-12 col-md-6 col-xl-3">' +
+            '<div class="detail-label">Phone Number</div>' +
+            '<div class="detail-value"><a href="tel:' + esc(telHref) + '" class="customer-link" id="detailPhone">' + esc(customer.phone) + '</a></div>' +
+          '</div>' +
+          '<div class="col-12 col-md-6 col-xl-4">' +
+            '<div class="detail-label">Address</div>' +
+            '<div class="detail-value" id="detailAddress">' + esc(customer.address || '—') + '</div>' +
+          '</div>' +
+          '<div class="col-6 col-md-3 col-xl-2">' +
+            '<div class="detail-label">Vehicles</div>' +
+            '<div class="detail-value" id="detailVehicleTotal">' + vehicles.length + '</div>' +
+          '</div>' +
+          '<div class="col-6 col-md-3 col-xl-3">' +
+            '<div class="detail-label">Completed Spend</div>' +
+            '<div class="detail-value" id="detailCompletedSpend">' + money(completedSpend) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center gap-2 small text-muted">' +
+          '<span class="fw-semibold me-1">' + bookings.length + ' booking' + (bookings.length === 1 ? '' : 's') +
+            ' · total value ' + money(totalValue) + ':</span>' +
+          '<span class="badge-status badge-pending">' + counts.Pending + ' Pending</span>' +
+          '<span class="badge-status badge-completed">' + counts.Completed + ' Completed</span>' +
+          '<span class="badge-status badge-cancelled">' + counts.Cancelled + ' Cancelled</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Vehicles card
+    html += '<div class="card mb-4">' +
+      '<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">' +
+        '<div>' +
+          '<h2 class="card-title">Registered Vehicles</h2>' +
+          '<p class="card-subtitle">' + vehicles.length + ' vehicle' + (vehicles.length === 1 ? '' : 's') +
+            ' owned by ' + esc(customer.full_name) + '</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-new-vehicle-customer="' + customer.id + '">' +
+          '<i class="bi bi-plus-lg me-1"></i> Register Vehicle</button>' +
+      '</div>';
+    if (vehicles.length) {
+      html += '<div class="table-responsive"><table class="table align-middle">' +
+        '<thead><tr><th>Plate Number</th><th>Car Model</th><th>Color</th><th class="text-end">Actions</th></tr></thead><tbody>';
+      html += vehicles.map(function (v) {
+        return '<tr>' +
+          '<td class="text-nowrap"><span class="plate-badge">' + esc(v.plate_number) + '</span></td>' +
+          '<td class="fw-semibold">' + esc(v.car_model) + '</td>' +
+          '<td>' + esc(v.car_color) + '</td>' +
+          '<td class="text-end text-nowrap"><div class="action-buttons">' +
+            '<button type="button" class="btn btn-sm btn-outline-primary" data-edit="vehicles" data-id="' + v.id + '">' +
+              '<i class="bi bi-pencil me-1"></i> Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-danger" data-delete="vehicles" data-id="' + v.id + '">' +
+              '<i class="bi bi-trash me-1"></i> Delete</button>' +
+          '</div></td></tr>';
+      }).join('');
+      html += '</tbody></table></div>';
+    } else {
+      html += '<div class="empty-state"><i class="bi bi-car-front"></i>' +
+        '<h6 class="mb-1">No vehicles registered</h6>' +
+        '<p class="small mb-3">Register a vehicle for this customer so you can book washes for them.</p>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-new-vehicle-customer="' + customer.id + '">Register Vehicle</button>' +
+        '</div>';
+    }
+    html += '</div>';
+
+    // Bookings card
+    html += '<div class="card">' +
+      '<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">' +
+        '<div>' +
+          '<h2 class="card-title">Booking History</h2>' +
+          '<p class="card-subtitle">Appointments for ' + esc(customer.full_name) + '</p>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-2">' +
+          '<a href="/bookings/?customer=' + customer.id + '" class="btn btn-outline-primary btn-sm">View in Bookings</a>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-new-booking-customer="' + customer.id + '">' +
+            '<i class="bi bi-plus-lg me-1"></i> New Booking</button>' +
+        '</div>' +
+      '</div>';
+    if (bookings.length) {
+      html += '<div class="table-responsive"><table class="table align-middle">' +
+        '<thead><tr><th>#</th><th>Vehicle</th><th>Service</th><th>Date &amp; Time</th>' +
+        '<th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>';
+      html += bookings.map(function (b) {
+        var vehicle = byId(state.vehicles, b.vehicle_id);
+        var service = byId(state.services, b.service_id);
+        var options = STATUSES.map(function (s) {
+          return '<option value="' + s + '"' + (b.status === s ? ' selected' : '') + '>' + s + '</option>';
+        }).join('');
+        return '<tr>' +
+          '<td class="fw-semibold">#' + b.id + '</td>' +
+          '<td>' + esc(vehicle ? vehicle.car_model : '—') + '</td>' +
+          '<td>' + esc(service ? service.name : '—') + '</td>' +
+          '<td class="text-nowrap">' + formatDate(b.booking_date) + ' · ' + esc(b.booking_time || '') + '</td>' +
+          '<td class="fw-semibold">' + money(b.total_price) + '</td>' +
+          '<td><select class="form-select form-select-sm status-select ' + statusClass(b.status) +
+            '" data-status-id="' + b.id + '" aria-label="Status for booking #' + b.id + '">' + options + '</select></td>' +
+          '<td class="text-end text-nowrap"><div class="action-buttons">' +
+            '<a href="/bookings/?edit=' + b.id + '" class="btn btn-sm btn-outline-primary">' +
+              '<i class="bi bi-pencil me-1"></i> Edit</a>' +
+            '<button type="button" class="btn btn-sm btn-outline-danger" data-delete="bookings" data-id="' + b.id + '">' +
+              '<i class="bi bi-trash me-1"></i> Delete</button>' +
+          '</div></td></tr>';
+      }).join('');
+      html += '</tbody></table></div>';
+    } else {
+      html += '<div class="empty-state"><i class="bi bi-calendar-x"></i>' +
+        '<h6 class="mb-1">No bookings yet</h6>' +
+        '<p class="small mb-3">This customer has no appointments yet.</p>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-new-booking-customer="' + customer.id + '">New Booking</button>' +
+        '</div>';
+    }
+    html += '</div>';
+
+    root.innerHTML = html;
   }
 
   function setText(id, value) {
@@ -420,6 +696,7 @@
   function render() {
     if (page === 'dashboard') renderDashboard();
     else if (page === 'customers') renderCustomers();
+    else if (page === 'customer_detail') renderCustomerDetail();
     else if (page === 'vehicles') renderVehicles();
     else if (page === 'services') renderServices();
     else if (page === 'bookings') renderBookings();
@@ -522,7 +799,8 @@
     bookings: { add: 'New Booking', edit: 'Edit Booking', submit: 'Save Booking' }
   };
 
-  function openForm(entity, id) {
+  function openForm(entity, id, prefill) {
+    prefill = prefill || {};
     formEntity = entity;
     formId = id ? Number(id) : null;
     var record = formId ? byId(state[entity], formId) : null;
@@ -535,11 +813,12 @@
         textField('phone', 'Phone', record && record.phone) +
         textField('address', 'Address', record && record.address, { type: 'textarea', required: false });
     } else if (entity === 'vehicles') {
+      var selectedOwner = record ? record.customer_id : (prefill.customer || '');
       html += textField('plate_number', 'Plate Number', record && record.plate_number,
           { extra: 'maxlength="20" placeholder="ABC-1234"' }) +
         textField('car_model', 'Car Model', record && record.car_model) +
         textField('car_color', 'Car Color', record && record.car_color) +
-        selectField('customer', 'Customer', customerOptions(), record && record.customer_id,
+        selectField('customer', 'Customer', customerOptions(), selectedOwner,
           { placeholder: 'Select a customer' });
     } else if (entity === 'services') {
       html += textField('name', 'Service Name', record && record.name) +
@@ -552,9 +831,12 @@
         showToast('Add at least one customer, vehicle and service before creating a booking.', 'warning');
         return;
       }
-      var customerId = record ? record.customer_id : state.customers[0].id;
+      var preCustomer = prefill.customer ? Number(prefill.customer) : null;
+      if (preCustomer && !byId(state.customers, preCustomer)) preCustomer = null;
+      var customerId = record ? record.customer_id : (preCustomer || state.customers[0].id);
+      var initialVehicleId = record ? record.vehicle_id : (prefill.vehicle || '');
       html += selectField('customer', 'Customer', customerOptions(), customerId) +
-        selectField('vehicle', 'Vehicle', vehicleOptions(customerId), record && record.vehicle_id,
+        selectField('vehicle', 'Vehicle', vehicleOptions(customerId), initialVehicleId,
           { placeholder: 'Select a vehicle' }) +
         selectField('service', 'Service', serviceOptions(), record ? record.service_id : state.services[0].id) +
         '<div class="price-preview" id="formPricePreview">Total price: —</div>' +
@@ -746,6 +1028,15 @@
         } else if (entity === 'services') {
           state.bookings = state.bookings.filter(function (b) { return b.service_id !== id; });
         }
+        if (entity === 'customers' && page === 'customer_detail') {
+          saveData(state);
+          try {
+            sessionStorage.setItem(FLASH_KEY, 'Deleted ' + item.full_name +
+              ' and their linked records from browser demo data.');
+          } catch (e) { /* sessionStorage unavailable */ }
+          window.location.assign('/customers/');
+          return;
+        }
         persistAndRender('Deleted from browser demo data.');
       });
   }
@@ -803,6 +1094,10 @@
     if (addMap[page]) {
       document.getElementById(addMap[page]).addEventListener('click', function () { openForm(page); });
     }
+    var dashboardAddCustomer = document.getElementById('dashboardAddCustomerBtn');
+    if (dashboardAddCustomer) {
+      dashboardAddCustomer.addEventListener('click', function () { openForm('customers'); });
+    }
     ['customerSearch', 'vehicleSearch', 'serviceSearch', 'bookingSearch'].forEach(function (id) {
       var input = document.getElementById(id);
       if (input) input.addEventListener('input', render);
@@ -831,10 +1126,15 @@
         document.getElementById('bookingSearch').value = '';
         document.getElementById('statusFilter').value = '';
         if (dateFilter) dateFilter.value = '';
+        bookingCustomerFilter = null;
         render();
       });
     }
     var urlParams = new URLSearchParams(window.location.search);
+    var requestedCustomer = urlParams.get('customer');
+    if (page === 'bookings' && requestedCustomer && /^\d+$/.test(requestedCustomer)) {
+      bookingCustomerFilter = Number(requestedCustomer);
+    }
     var statusFilter = document.getElementById('statusFilter');
     if (statusFilter) {
       statusFilter.addEventListener('change', render);
@@ -852,17 +1152,59 @@
       }
     }
 
-    // Delegated Edit / Delete / Status-change actions.
+    // Delegated actions: Edit / Delete / quick-add / clickable rows.
     document.addEventListener('click', function (event) {
       var editBtn = event.target.closest('[data-edit]');
       if (editBtn) {
+        event.preventDefault();
         openForm(editBtn.dataset.edit, editBtn.dataset.id);
         return;
       }
       var deleteBtn = event.target.closest('[data-delete]');
       if (deleteBtn) {
+        event.preventDefault();
         deleteEntity(deleteBtn.dataset.delete, Number(deleteBtn.dataset.id));
+        return;
       }
+      var newVehicleBtn = event.target.closest('[data-new-vehicle-customer]');
+      if (newVehicleBtn) {
+        event.preventDefault();
+        openForm('vehicles', null, { customer: Number(newVehicleBtn.dataset.newVehicleCustomer) });
+        return;
+      }
+      var newBookingBtn = event.target.closest('[data-new-booking-customer]');
+      if (newBookingBtn) {
+        event.preventDefault();
+        openForm('bookings', null, { customer: Number(newBookingBtn.dataset.newBookingCustomer) });
+        return;
+      }
+      var addCustomerBtn = event.target.closest('[data-add-customer-modal]');
+      if (addCustomerBtn) {
+        event.preventDefault();
+        openForm('customers');
+        return;
+      }
+      var clearFilterLink = event.target.closest('#clearCustomerFilterLink');
+      if (clearFilterLink) {
+        event.preventDefault();
+        bookingCustomerFilter = null;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, '', '/bookings/');
+        }
+        render();
+        return;
+      }
+
+      // Whole-row navigation for clickable customer rows. Never hijack clicks
+      // on links, buttons or form controls, modified clicks, or text selections.
+      if (event.button && event.button !== 0) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest('a, button, input, select, textarea, label, form')) return;
+      var row = event.target.closest('tr[data-href]');
+      if (!row) return;
+      var selection = window.getSelection ? window.getSelection() : null;
+      if (selection && selection.toString()) return;
+      window.location.assign(row.dataset.href);
     });
 
     document.addEventListener('change', function (event) {
@@ -874,11 +1216,14 @@
       persistAndRender('Booking #' + booking.id + ' marked ' + booking.status + '.');
     });
 
-    // Deep links from the dashboard: /bookings/?new=1 or /bookings/?edit=ID
+    // Deep links: /bookings/?new=1, /bookings/?edit=ID, /bookings/?new=1&customer=ID
     if (page === 'bookings') {
       var params = new URLSearchParams(window.location.search);
-      if (params.get('new') === '1') openForm('bookings');
-      else if (params.get('edit')) openForm('bookings', params.get('edit'));
+      if (params.get('new') === '1') {
+        openForm('bookings', null, { customer: bookingCustomerFilter });
+      } else if (params.get('edit')) {
+        openForm('bookings', params.get('edit'));
+      }
     }
   }
 
@@ -886,5 +1231,6 @@
     state = loadData();
     bindEvents();
     render();
+    showFlashMessage();
   });
 })();

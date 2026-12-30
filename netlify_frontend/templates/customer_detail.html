@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block title %}Customer Details — Suds &amp; Shine{% endblock %}
+{% block page_title %}Customer Details{% endblock %}
+{% block page_subtitle %}Customer profile, registered vehicles and bookings{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="/customers/">Customers</a></li>
+    <li class="breadcrumb-item active" id="detailBreadcrumbName" aria-current="page">Customer</li>
+  </ol>
+</nav>
+
+<div id="customerDetailRoot" aria-live="polite">
+  <div class="card">
+    <div class="card-body py-5 text-center text-muted">
+      <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
+      Loading customer details from browser data...
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div class="alert alert-info mt-3">
+    JavaScript is needed to load customer details from browser demo data.
+    <a href="/customers/" class="alert-link">Go back to Customers</a>.
+  </div>
+</noscript>
+{% endblock %}

@@ -1,6 +1,10 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+
+from bookings.models import Booking
 
 from .forms import CustomerForm
 from .models import Customer
@@ -18,6 +22,29 @@ def customer_list(request):
     return render(request, 'customers/customer_list.html', {
         'customers': customers,
         'query': query,
+    })
+
+
+def customer_detail(request, pk):
+    customer = get_object_or_404(Customer, pk=pk)
+    vehicles = customer.vehicles.all().order_by('car_model', 'plate_number')
+    bookings = list(customer.bookings.select_related('vehicle', 'service'))
+    status_counts = {value: 0 for value, _ in Booking.STATUS_CHOICES}
+    total_value = Decimal('0.00')
+    completed_total = Decimal('0.00')
+    for booking in bookings:
+        status_counts[booking.status] = status_counts.get(booking.status, 0) + 1
+        amount = booking.total_price or Decimal('0.00')
+        total_value += amount
+        if booking.status == Booking.STATUS_COMPLETED:
+            completed_total += amount
+    return render(request, 'customers/customer_detail.html', {
+        'customer': customer,
+        'vehicles': vehicles,
+        'bookings': bookings,
+        'status_counts': status_counts,
+        'total_value': total_value,
+        'completed_total': completed_total,
     })
 
 

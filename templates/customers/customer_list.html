@@ -42,18 +42,25 @@
         </thead>
         <tbody>
           {% for customer in customers %}
-            <tr>
-              <td class="fw-semibold">{{ customer.full_name }}</td>
+            <tr class="clickable-row" data-href="{% url 'customers:detail' customer.pk %}">
+              <td>
+                <a href="{% url 'customers:detail' customer.pk %}" class="customer-link">{{ customer.full_name }}</a>
+              </td>
               <td class="text-nowrap">{{ customer.phone }}</td>
               <td>{{ customer.address|default:"—" }}</td>
               <td><span class="badge rounded-pill text-bg-light border px-2 py-1">{{ customer.vehicle_count }}</span></td>
               <td class="text-end text-nowrap">
-                <a href="{% url 'customers:update' customer.pk %}" class="btn btn-sm btn-outline-primary">
-                  <i class="bi bi-pencil me-1"></i> Edit
-                </a>
-                <a href="{% url 'customers:delete' customer.pk %}" class="btn btn-sm btn-outline-danger">
-                  <i class="bi bi-trash me-1"></i> Delete
-                </a>
+                <div class="action-buttons">
+                  <a href="{% url 'customers:detail' customer.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-eye me-1"></i> View
+                  </a>
+                  <a href="{% url 'customers:update' customer.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </a>
+                  <a href="{% url 'customers:delete' customer.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Delete
+                  </a>
+                </div>
               </td>
             </tr>
           {% endfor %}

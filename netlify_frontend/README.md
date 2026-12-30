@@ -6,8 +6,9 @@ Netlify cannot run a standard Django + SQLite server as a static site. This fold
 
 `python netlify_frontend/build.py` uses Django's template engine (`templates/`) to write these files into `dist/`:
 
-- `index.html` — Dashboard (totals, status counts, recent bookings)
-- `customers/index.html` — Add, view, search, edit, delete customers
+- `index.html` — Dashboard (totals, status counts, clickable customer cards, recent bookings with customer links)
+- `customers/index.html` — Add, view, search, edit, delete customers (clickable rows and customer name links)
+- `customers/detail/index.html` — Customer detail shell served at `/customers/<id>/` (via `_redirects`) or `/customers/detail/?id=<id>`; shows profile, registered vehicles and booking history with working Edit/Delete/Status controls and a friendly "Customer not found" state for unknown IDs
 - `vehicles/index.html` — Register, view, search, edit, delete vehicles
 - `services/index.html` — Add, view, search, edit, delete services and prices
 - `bookings/index.html` — Create, view, search, filter, edit, change status, delete bookings
@@ -30,7 +31,9 @@ python manage.py runserver   # http://127.0.0.1:8000/
 
 ## Local preview
 
+Use `serve_local.py` so Netlify `_redirects` rules (including `/customers/<id>/`) are honored locally (`python -m http.server` would 404 on those paths):
+
 ```sh
 python netlify_frontend/build.py
-python -m http.server 8765 --bind 127.0.0.1 --directory netlify_frontend/dist
+python netlify_frontend/serve_local.py   # http://127.0.0.1:8765/
 ```

@@ -350,6 +350,8 @@ class NavigationTests(BaseCarWashTests):
         pages = [
             reverse('dashboard'),
             reverse('customers:list'),
+            reverse('customers:detail', args=[self.customer.pk]),
+            reverse('customers:detail', args=[self.other_customer.pk]),
             reverse('vehicles:list'),
             reverse('services:list'),
             reverse('bookings:list'),
