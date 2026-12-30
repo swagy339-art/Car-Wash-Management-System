@@ -74,7 +74,9 @@ def build():
         '/vehicles /vehicles/ 301\n'
         '/services /services/ 301\n'
         '/bookings /bookings/ 301\n'
-        '/customers/:id /customers/:id/ 301\n'
+        # Note: do NOT add a '/customers/:id -> /customers/:id/ 301' rule here.
+        # Netlify ignores trailing slashes on source patterns, so that rule also
+        # matches '/customers/1/' and creates a 301 redirect loop to itself.
         '/customers/:id/ /customers/detail/index.html 200\n'
         '/favicon.ico /static/images/logo.svg 200\n'
         '/* /404.html 404\n',

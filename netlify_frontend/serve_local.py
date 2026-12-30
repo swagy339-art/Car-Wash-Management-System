@@ -40,9 +40,13 @@ def match_pattern(pattern, path):
     """Match a Netlify _redirects path pattern with :param placeholders."""
     p_parts = [seg for seg in pattern.strip('/').split('/') if seg != '']
     u_parts = [seg for seg in path.strip('/').split('/') if seg != '']
+    # Netlify ignores trailing slashes on source patterns when matching :param rules,
+    # so '/customers/:id/' also matches '/customers/1' (without trailing slash).
     pattern_trailing = pattern.endswith('/')
-    path_trailing = path.endswith('/')
-    if pattern != '/' and pattern_trailing != path_trailing:
+    if pattern_trailing and pattern != '/':
+        p_parts = [seg for seg in pattern.strip('/').split('/') if seg != '']
+        u_parts = [seg for seg in path.strip('/').split('/') if seg != '']
+    if not pattern_trailing and path.endswith('/'):
         return None
     if not p_parts and not u_parts:
         return {}
